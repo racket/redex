@@ -163,8 +163,10 @@
   
   (define language-binding
     (list language-def-name language-use-name))
-  (define metafunction-binding
-    (list contract-name lhs-name rhs-name render-name term-name))
+  (define metafunction-contract-binding
+    (list contract-name rhs-name render-name term-name))
+  (define metafunction-clause-binding
+    (list lhs-name rhs-name render-name term-name))
   
   (parameterize ([current-annotations annotations]
                  [current-namespace module-namespace])
@@ -180,7 +182,9 @@
   
   (test (send annotations collected-arrows)
         (expected-arrows
-         (list language-binding metafunction-binding))))
+         (list language-binding
+               metafunction-contract-binding
+               metafunction-clause-binding))))
 
 ;; define-term
 (let ([annotations (new collector%)])

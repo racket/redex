@@ -1474,6 +1474,13 @@
                      (list batch))])))
           (map (λ (x) (cons #'lhs x)) split))]))))
 
+(define-syntax (record-mf-name-bindings stx)
+  (syntax-case stx ()
+    [(_ ids body)
+     (syntax-property #'body
+                      'disappeared-binding
+                      (map syntax-local-introduce (syntax->list #'ids)))]))
+
 (define-syntax (generate-metafunction stx)
   (syntax-case stx ()
     [(_ orig-stx lang prev-metafunction-stx
@@ -1597,9 +1604,11 @@
                                     (syntax
                                      (λ (name bindings)
                                        (term-let-fn ((name name))
-                                                    (term-let ([names/ellipses
-                                                                (lookup-binding bindings 'names)] ...)
-                                                              rhs/where))))))]
+                                                    (record-mf-name-bindings
+                                                     (original-names ...)
+                                                     (term-let ([names/ellipses
+                                                                 (lookup-binding bindings 'names)] ...)
+                                                               rhs/where)))))))]
                                [(gen-clause ...)
                                 (make-mf-clauses (syntax->list #'(lhs ...))
                                                  (syntax->list #'(rhs ...))
@@ -1678,7 +1687,7 @@
                             `(codom-side-conditions-rewritten ...)
                             #,(and post-condition #t)
                             'name))))
-                    'disappeared-use
+                    'disappeared-binding
                     (map syntax-local-introduce 
                          (syntax->list #'(original-names ...)))))))))))]))
 
