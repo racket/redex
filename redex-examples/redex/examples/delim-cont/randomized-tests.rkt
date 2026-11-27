@@ -64,6 +64,8 @@
     (printf "Test seed: ~a (size: ~a)\n"
             (~r #:min-width (string-length (format "~a" max-seed)) seed)
             (or size "variable"))
+    ;; so the seed is recorded even if the process then crashes
+    (flush-output)
     (parameterize ([current-pseudo-random-generator test-prg])
       (random-seed seed))
     
