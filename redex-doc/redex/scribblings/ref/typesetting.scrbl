@@ -372,7 +372,7 @@ This function sets @racket[dc-for-text-size]. See also
 @racket[relation->pict].
 }
 
-@defproc[(render-judgment-form [judgment-form judgment-form?] [filename (or/c path-string? #f)]) pict?]{
+@defproc[(render-judgment-form [judgment-form judgment-form?] [filename (or/c path-string? #f)]) pict-convertible?]{
 Like @racket[render-metafunction] but for judgment forms. The
 @racket[judgment-form-cases] parameter can be used to control which clauses
 are rendered.
@@ -430,7 +430,7 @@ This function sets @racket[dc-for-text-size]. See also
   @racketmodname[pict]s.
 }
 
-@defproc[(judgment-form->pict [judgment-form judgment-form?]) pict?]{
+@defproc[(judgment-form->pict [judgment-form judgment-form?]) pict-convertible?]{
   Produces a pict like @racket[render-judgment-form], but without setting @racket[dc-for-text-size].
   It is suitable for use in Slideshow or other libraries that combine
   @racketmodname[pict]s.
@@ -456,7 +456,7 @@ This function sets @racket[dc-for-text-size]. See also
   @history[#:added "1.1"]
 }
 
-@defparam[language-make-::=-pict make-::= (-> (listof symbol?) pict?)]{
+@defparam[language-make-::=-pict make-::= (-> (listof symbol?) pict-convertible?)]{
   Controls the pict used after the names of the non-terminals
   and before the first production in a grammar.
 

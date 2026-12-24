@@ -6,6 +6,7 @@
 
 (require redex/reduction-semantics
          redex/pict
+         pict/convert
          pict 
          racket/gui/base
          racket/class
@@ -180,7 +181,7 @@
    (λ () (render-language L2)))
   (define-extended-language L3 L2
     (e ::= a b))
-  (check-true (pict? (render-language L3)))
+  (check-true (pict-convertible? (render-language L3)))
 
   (check-exn
    (λ (x)
@@ -192,7 +193,7 @@
 
   (define-extended-language L4 L2
     (e ::= 1 2))
-  (check-true (pict? (render-language L4))))
+  (check-true (pict-convertible? (render-language L4))))
 
 (let ()
   (define-language L)
@@ -204,6 +205,6 @@
      -----
      (-->can2 e Γ ·)])
 
-  (check-true (pict? (render-judgment-form -->can2))))
+  (check-true (pict-convertible? (render-judgment-form -->can2))))
 
 (printf "pict-test.rkt done\n")
