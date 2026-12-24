@@ -78,7 +78,11 @@
    (match body
      [(import/internal sub-body beta) (append (names-imported-in/rec sub-body depth)
                                               (names-mentioned-in-beta/rec beta depth))]
-     [(.../internal sub-body _) (names-imported-in/rec sub-body (+ depth 1))]
+     [(.../internal sub-body drivers)
+      (for/list ([name-and-depth (in-list (names-imported-in/rec sub-body depth))])
+        (if (memq (first name-and-depth) drivers)
+            (list (first name-and-depth) (+ (second name-and-depth) 1))
+            name-and-depth))]
      [(...bind/internal _ _ _) '()]
      [`(,car-body . ,cdr-body) (append (names-imported-in/rec car-body depth)
                                        (names-imported-in/rec cdr-body depth))]
@@ -320,10 +324,20 @@
 
    (define (check-referrents names-and-depths)
      (for ([name-and-depth (in-list names-and-depths)])
-       (unless (assoc (first name-and-depth) pattern-names)
+       (define pattern-name-and-depth (assoc (first name-and-depth) pattern-names))
+       (unless pattern-name-and-depth
          (raise-syntax-error 
           (syntax-e form-name)
           (format "unknown name imported or exported: ~a" (first name-and-depth))
+          surface-bspec))
+       (define (ellipses n) (format "~a ~a" n (if (= n 1) "ellipsis" "ellipses")))
+       (unless (= (second name-and-depth) (second pattern-name-and-depth))
+         (raise-syntax-error
+          (syntax-e form-name)
+          (format "~a is mentioned under ~a, but must be mentioned under ~a, matching the binding pattern"
+                  (first name-and-depth)
+                  (ellipses (second name-and-depth))
+                  (ellipses (second pattern-name-and-depth)))
           surface-bspec))))
    
    (check-referrents import-names)

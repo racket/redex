@@ -751,7 +751,7 @@
  #t)
 
 (check-regexp-match
- #rx"found the same binder, var, at different depths"
+ #rx"define-language: var is mentioned under 1 ellipsis, but must be mentioned under 0 ellipses, matching the binding pattern"
  (with-handlers ([exn:fail:syntax? exn-message])
    (expand (quote-syntax
             (define-language L
@@ -759,6 +759,48 @@
               (e ::= (e e) (lambda (var) e) var)
               #:binding-forms
               (lambda (var) e #:refers-to (shadow var ...)))))))
+
+
+(check-regexp-match
+ #rx"x is mentioned under 1 ellipsis, but must be mentioned under 0 ellipses, matching the binding pattern"
+ (with-handlers ([exn:fail:syntax? exn-message])
+   (expand (quote-syntax
+            (define-language L
+              (x ::= variable-not-otherwise-mentioned)
+              (e ::= (e e) (def x e) x)
+              #:binding-forms
+              (def x e) #:exports (shadow x ...))))))
+
+(check-regexp-match
+ #rx"defs is mentioned under 1 ellipsis, but must be mentioned under 0 ellipses, matching the binding pattern"
+ (with-handlers ([exn:fail:syntax? exn-message])
+   (expand (quote-syntax
+            (define-language L
+              (m ::= (unit (import m ...) d ... e))
+              (d ::= (define x e))
+              (e ::= x number (+ e e))
+              (x ::= variable-not-otherwise-mentioned)
+              #:binding-forms
+              (define x e) #:exports x
+              (unit (import m ...) d #:...bind (defs d (shadow d defs))
+                    e #:refers-to (shadow m ... defs))
+              #:exports (shadow defs ...))))))
+
+(check-regexp-match
+ #rx"d is mentioned under 1 ellipsis, but must be mentioned under 0 ellipses, matching the binding pattern"
+ (with-handlers ([exn:fail:syntax? exn-message])
+   (expand (quote-syntax
+            (define-language L
+              (m ::= (unit (import m ...) d ... e))
+              (d ::= (define x e))
+              (e ::= x number (+ e e))
+              (x ::= variable-not-otherwise-mentioned)
+              #:binding-forms
+              (define x e) #:exports x
+              (unit (import m ...) d #:...bind (defs d (shadow d ... defs))
+                    e #:refers-to (shadow m ... defs))
+              #:exports defs)))))
+
 
   (let ()
     (define-language L
