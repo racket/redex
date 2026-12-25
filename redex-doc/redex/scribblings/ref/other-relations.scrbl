@@ -570,6 +570,10 @@ helpful when debugging.
 
  The mode specification in this judgment form and the original
  must be the same.
+
+ Rules with the same name as rules in
+ @racket[judgment-form-id] will not replace existing rules.
+ See also @racket[define-overriding-judgment-form].
 }
 
 @defform[(define-overriding-judgment-form language judgment-form-id
