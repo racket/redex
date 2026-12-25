@@ -995,3 +995,12 @@
      (type (e_1 e_2) nat)])
 
   (is-not-false (generate-term Boxy #:satisfying (type e nat) 10)))
+
+
+(let ()
+  (define-language L
+    (x ::= a))
+  (define-judgment-form L
+    #:mode (J I I)
+    [(J (x_!_1) x_!_1)])
+  (test (generate-term L #:satisfying (J any x) 5) #f))
