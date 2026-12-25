@@ -382,6 +382,10 @@
       (match pat
         [`(name ,name ,(bound))
          (error 'bind-names "pat*, not a pat: ~s" pat)]
+        [`(name ,name (mismatch-name ,m-name ,pat))
+         (hash-set! (dqs-found) m-name
+                    (cons `(name ,name ,(bound)) (hash-ref (dqs-found) m-name '())))
+         (loop `(name ,name ,pat))]
         [`(name ,name ,pat)
          (maybe-let ([b-pat (loop pat)])
                     (let recur ([id name])
@@ -964,14 +968,24 @@
 ;; w/r/t macro expansion
 ;; (use free-id-table)
 (define (fresh-pat-vars pre-pat instantiations)
+  (define (fresh-id id)
+    (hash-ref instantiations id
+              (λ ()
+                (define unique-id (make-uid id))
+                (hash-set! instantiations id unique-id)
+                unique-id)))
   (match pre-pat
+    [`(name ,id (mismatch-name ,m-name ,pat))
+     `(name ,(fresh-id id)
+            (mismatch-name ,m-name ,(fresh-pat-vars pat instantiations)))]
     [`(name ,id ,pat)
-     (define new-id (hash-ref instantiations id
-                              (λ ()
-                                (define unique-id (make-uid id))
-                                (hash-set! instantiations id unique-id)
-                                unique-id)))
-     `(name ,new-id ,(fresh-pat-vars pat instantiations))]
+     `(name ,(fresh-id id)
+            ,(fresh-pat-vars pat instantiations))]
+    [`(mismatch-name ,m-name ,pat)
+     ;; give each occurrence its own variable, so that bind-names
+     ;; can record it (see the mismatch-name case in bind-names)
+     `(name ,(make-uid m-name)
+            (mismatch-name ,m-name ,(fresh-pat-vars pat instantiations)))]
     [`(list ,pats ...)
      `(list ,@(for/list ([p (in-list pats)]) (fresh-pat-vars p instantiations)))]
     [`(variable-not-in ,pat ,s)
